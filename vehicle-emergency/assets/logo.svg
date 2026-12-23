@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" role="img" aria-label="Golden Minute 2.0 Vehicle Emergency System Logo">
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="#0F1D3A" stroke="#3B82F6" stroke-width="2"/>
+  <path d="M24 8L37 13.5V23.8C37 31.6 31.4 37.8 24 40.2C16.6 37.8 11 31.6 11 23.8V13.5L24 8Z" fill="#0A142C" stroke="#3B82F6" stroke-width="2"/>
+  <path d="M24 14.5L32.5 18.2V23.9C32.5 29.2 28.8 33.4 24 35.2C19.2 33.4 15.5 29.2 15.5 23.9V18.2L24 14.5Z" fill="rgba(239,68,68,0.16)" stroke="#EF4444" stroke-width="1.5"/>
+  <path d="M24 19V29M19 24H29" stroke="#EF4444" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="1.4" fill="#FFFFFF"/>
+</svg>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golden Minute 2.0 – Crash-to-Care Intelligence System</title>
+  <meta name="description" content="Golden Minute 2.0 Crash-to-Care Intelligence System emergency response command-center interface (Phase 1 frontend foundation)." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <a href="#overview" class="brand-link" data-nav="overview" aria-label="Golden Minute 2.0 Home">
+          <img src="assets/logo.svg" alt="Golden Minute 2.0 logo" class="brand-logo" width="38" height="38" />
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-name">GOLDEN MINUTE</span>
+              <span class="brand-version">2.0</span>
+            </div>
+            <span class="brand-subtitle">Crash-to-Care System</span>
+          </div>
+        </a>
+        <button type="button" class="icon-btn sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Command center sections">
+        <div class="nav-group-label">Operations</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#overview" class="nav-item active" data-nav="overview" aria-current="page">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              </svg>
+              <span class="nav-label">Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="#live-monitoring" class="nav-item" data-nav="live-monitoring">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span class="nav-label">Live Monitoring</span>
+            </a>
+          </li>
+          <li>
+            <a href="#accident-detection" class="nav-item" data-nav="accident-detection">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="M12 8v4"></path>
+                <path d="M12 16h.01"></path>
+              </svg>
+              <span class="nav-label">Accident Detection</span>
+            </a>
+          </li>
+          <li>
+            <a href="#emergency-alerts" class="nav-item" data-nav="emergency-alerts">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span class="nav-label">Emergency Alerts</span>
+              <span class="nav-badge" id="alertsNavBadge">0</span>
+            </a>
+          </li>
+          <li>
+            <a href="#hospital-coordination" class="nav-item" data-nav="hospital-coordination">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 21h18"></path>
+                <path d="M5 21V7l7-4 7 4v14"></path>
+                <path d="M12 9v6"></path>
+                <path d="M9 12h6"></path>
+              </svg>
+              <span class="nav-label">Hospital Coordination</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-group-label">Intelligence &amp; System</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#analytics-reports" class="nav-item" data-nav="analytics-reports">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span class="nav-label">Analytics &amp; Reports</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settings" class="nav-item" data-nav="settings">
+              <svg class="nav-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span class="nav-label">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="phase-card">
+          <div class="phase-card-header">
+            <span class="phase-dot"></span>
+            <span class="phase-title">Phase 1 · UI Foundation</span>
+          </div>
+          <p class="phase-desc">External AI, GPS &amp; hospital integrations pending future phases.</p>
+          <div class="phase-meta">Build v0.1.0-alpha</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Application Workspace -->
+    <div class="workspace">
+      <!-- Top Navigation Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-btn menu-toggle-btn" id="menuToggleBtn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+
+          <div class="page-heading">
+            <h1 class="page-title" id="pageTitle">Overview</h1>
+            <p class="page-subtitle" id="pageSubtitle">Command-center shell and integration readiness summary</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- System Status Indicator -->
+          <div class="status-pill" id="systemStatusPill" title="Frontend shell initialized. External integrations not connected yet.">
+            <span class="status-dot status-success" aria-hidden="true"></span>
+            <span class="status-text">System Ready</span>
+          </div>
+
+          <!-- Date & Time -->
+          <div class="datetime-block" aria-label="Current local date and time">
+            <span class="datetime-time" id="liveTime">--:--:--</span>
+            <span class="datetime-date" id="liveDate">Loading date…</span>
+          </div>
+
+          <div class="topbar-divider" aria-hidden="true"></div>
+
+          <!-- Notifications -->
+          <div class="popover-anchor">
+            <button type="button" class="icon-btn notification-btn" id="notificationBtn" aria-label="Open notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notificationPanel">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="notification-dot" id="notificationDot" aria-hidden="true"></span>
+            </button>
+
+            <div class="popover-panel" id="notificationPanel" role="region" aria-label="Notifications" hidden>
+              <div class="popover-header">
+                <span class="popover-title">Notifications</span>
+                <button type="button" class="text-btn" id="clearNotificationsBtn">Mark all read</button>
+              </div>
+              <ul class="notification-list" id="notificationList">
+                <li class="notification-item unread">
+                  <span class="notif-indicator notif-info"></span>
+                  <div class="notif-body">
+                    <div class="notif-title">UI Foundation Initialized</div>
+                    <div class="notif-desc">Command-center shell and all 7 module routes are ready.</div>
+                    <div class="notif-time">Just now</div>
+                  </div>
+                </li>
+                <li class="notification-item unread">
+                  <span class="notif-indicator notif-warning"></span>
+                  <div class="notif-body">
+                    <div class="notif-title">Integrations Pending</div>
+                    <div class="notif-desc">AI detection, GPS telemetry, and hospital APIs are deferred to later phases.</div>
+                    <div class="notif-time">Phase 1 notice</div>
+                  </div>
+                </li>
+              </ul>
+              <div class="popover-footer">
+                <a href="#emergency-alerts" class="text-link" data-nav="emergency-alerts">Open Emergency Alerts module</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Section -->
+          <div class="popover-anchor">
+            <button type="button" class="profile-btn" id="profileBtn" aria-label="Open operator profile menu" aria-haspopup="true" aria-expanded="false" aria-controls="profilePanel">
+              <img src="assets/avatar.svg" alt="Operator avatar" class="profile-avatar" width="34" height="34" />
+              <div class="profile-info">
+                <span class="profile-name">Control Operator</span>
+                <span class="profile-role">Command Desk · Phase 1</span>
+              </div>
+              <svg class="profile-chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div class="popover-panel popover-panel-sm" id="profilePanel" role="menu" aria-label="Operator menu" hidden>
+              <div class="profile-menu-header">
+                <div class="profile-menu-name">Control Operator</div>
+                <div class="profile-menu-email">operator@goldenminute.local</div>
+                <span class="badge badge-cyan">Local Shell Session</span>
+              </div>
+              <div class="profile-menu-divider"></div>
+              <button type="button" class="menu-action" role="menuitem" data-nav="settings">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+                <span>Workspace Settings</span>
+              </button>
+              <button type="button" class="menu-action" role="menuitem" data-nav="overview">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+                <span>System Overview</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Live Incoming Vehicle Emergency Popup Slot -->
+      <div class="incoming-vehicle-alert-host" id="incomingVehicleAlertHost" hidden aria-live="assertive"></div>
+
+      <!-- Dynamic Main Content Area -->
+      <main class="main-content" id="mainContent" tabindex="-1" aria-live="polite">
+        <!-- Rendered dynamically by script.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Minimal Toast Feedback -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    if (typeof window.L === 'undefined') {
+      document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />');
+      document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="script.js?v=6"></script>
+</body>
+</html>

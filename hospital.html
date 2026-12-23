@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital ED Console · Golden Minute 2.0</title>
+  <meta name="description" content="Separate hospital-side Emergency Department coordination console for Golden Minute 2.0 (simulated local synchronization)." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="hospital.css" />
+</head>
+<body>
+  <div class="ed-shell">
+    <!-- Hospital Header Bar -->
+    <header class="ed-header">
+      <div class="ed-header-left">
+        <div class="ed-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </div>
+        <div class="ed-brand-block">
+          <div class="ed-eyebrow">GOLDEN MINUTE 2.0 · HOSPITAL ED CONSOLE</div>
+          <h1 class="ed-hospital-name" id="headerHospitalName">Government Rajaji Hospital</h1>
+        </div>
+      </div>
+
+      <div class="ed-header-right">
+        <!-- Facility Filter Selector -->
+        <div class="ed-control-group">
+          <label for="hospitalFilterSelect" class="sr-only">Active hospital view</label>
+          <select id="hospitalFilterSelect" class="ed-select" aria-label="Select hospital facility view">
+            <option value="ALL" selected>All Partner Hospitals (Demo)</option>
+            <option value="HSP-01">Government Rajaji Hospital</option>
+            <option value="HSP-02">Vadamalayan Hospitals</option>
+            <option value="HSP-03">Apollo Speciality Hospital</option>
+            <option value="HSP-04">Meenakshi Mission Hospital</option>
+            <option value="HSP-05">Velammal Medical College Hospital</option>
+          </select>
+        </div>
+
+        <!-- Emergency Department Status -->
+        <button type="button" class="ed-status-pill status-available" id="edStatusToggleBtn" title="Click to cycle simulated ED availability status">
+          <span class="ed-status-dot" aria-hidden="true"></span>
+          <span id="edStatusText">ED Available</span>
+        </button>
+
+        <!-- Notification Indicator -->
+        <button type="button" class="ed-notif-btn" id="edNotifBtn" aria-label="Jump to incoming emergency requests">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="ed-notif-count" id="edNotifCount">0</span>
+        </button>
+
+        <!-- Link back to Main Control Center -->
+        <a href="index.html#hospital-coordination" class="ed-btn ed-btn-ghost" target="_blank" rel="noopener">
+          Control Center ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Main ED Workspace -->
+    <main class="ed-main">
+      <!-- Simulated Connectivity Notice & Sync Indicator -->
+      <section class="ed-notice-bar" aria-label="Simulation notice and synchronization status">
+        <div class="ed-notice-left">
+          <span class="ed-badge ed-badge-teal">Simulated Hospital Portal</span>
+          <p class="ed-notice-copy">
+            <strong>Local demonstration sync only — no actual hospital connectivity.</strong>
+            Requests sent from the Main Control Center (<span class="mono">index.html</span>) appear here in real time via shared browser storage, and accept/acknowledge actions sync back automatically.
+          </p>
+        </div>
+        <div class="ed-sync-meta">
+          <span class="ed-sync-indicator" id="edSyncIndicator">
+            <span class="ed-sync-dot"></span>
+            <span id="edSyncLabel">Sync Ready</span>
+          </span>
+          <span class="ed-clock mono" id="edLiveClock">--:--:--</span>
+        </div>
+      </section>
+
+      <!-- Prominent Incoming Emergency Notification Banner -->
+      <div id="edIncomingBannerSlot" aria-live="assertive"></div>
+
+      <!-- ED Readiness Summary Cards -->
+      <section class="ed-kpi-grid" aria-label="Emergency department request counts">
+        <article class="ed-kpi-card">
+          <div class="ed-kpi-label">Incoming Requests</div>
+          <div class="ed-kpi-value text-red" id="kpiIncomingCount">0</div>
+          <div class="ed-kpi-sub">Awaiting hospital action</div>
+        </article>
+        <article class="ed-kpi-card">
+          <div class="ed-kpi-label">Acknowledged</div>
+          <div class="ed-kpi-value text-amber" id="kpiAcknowledgedCount">0</div>
+          <div class="ed-kpi-sub">ED triage team briefed</div>
+        </article>
+        <article class="ed-kpi-card">
+          <div class="ed-kpi-label">Accepted Emergencies</div>
+          <div class="ed-kpi-value text-teal" id="kpiAcceptedCount">0</div>
+          <div class="ed-kpi-sub">Trauma bay assigned (demo)</div>
+        </article>
+        <article class="ed-kpi-card">
+          <div class="ed-kpi-label">Completed Handoffs</div>
+          <div class="ed-kpi-value text-emerald" id="kpiCompletedCount">0</div>
+          <div class="ed-kpi-sub">Closed patient transfers</div>
+        </article>
+      </section>
+
+      <!-- Interactive Emergency Location Tracking Panel -->
+      <section class="ed-panel ed-map-panel" id="edLocationSection" aria-label="Selected emergency location map">
+        <div class="ed-panel-header">
+          <div>
+            <h2 class="ed-panel-title">Emergency Location Tracking</h2>
+            <p class="ed-panel-subtitle">Simulated GPS coordinates &amp; interactive map synced from SQLite via Flask + Socket.IO.</p>
+          </div>
+          <div class="ed-panel-actions">
+            <div class="ed-basemap-switcher" role="group" aria-label="Hospital map style">
+              <button type="button" class="ed-basemap-btn active" data-ed-basemap="street" title="Free OpenStreetMap standard tiles (no API key required)">Street (OSM)</button>
+              <button type="button" class="ed-basemap-btn" data-ed-basemap="dark" title="Free OpenStreetMap tiles with dark filter">Dark (OSM)</button>
+              <button type="button" class="ed-basemap-btn" data-ed-basemap="satellite" title="Optional satellite layer (may require an external API key in some setups)">Satellite (Optional)</button>
+            </div>
+            <button type="button" class="ed-btn ed-btn-ghost ed-btn-sm" id="edFitRouteBtn">Fit Route</button>
+          </div>
+        </div>
+
+        <div class="ed-map-layout">
+          <div class="ed-map-container" id="edLocationMap" aria-label="Interactive emergency location map"></div>
+
+          <div class="ed-location-details" id="edLocationDetails">
+            <!-- Populated dynamically by hospital.js -->
+          </div>
+        </div>
+
+        <div class="ed-map-legend">
+          <div class="ed-legend-items">
+            <span class="ed-legend-item"><span class="ed-dot ed-dot-red"></span>Emergency Accident Location (GPS)</span>
+            <span class="ed-legend-item"><span class="ed-dot ed-dot-green"></span>Receiving Hospital</span>
+            <span class="ed-legend-item"><span class="ed-dot ed-dot-ambulance"></span>Ambulance (simulated)</span>
+            <span class="ed-legend-item"><span class="ed-dot ed-dot-teal"></span>Suggested Road Route (OSRM)</span>
+          </div>
+          <span>Click any request row below to inspect its location</span>
+        </div>
+      </section>
+
+      <!-- Active & Incoming Requests Queue -->
+      <section class="ed-panel" id="incomingRequestsSection">
+        <div class="ed-panel-header">
+          <div>
+            <h2 class="ed-panel-title">Active &amp; Incoming Emergency Requests</h2>
+            <p class="ed-panel-subtitle">Newly received emergencies start as <strong>PENDING</strong> and remain separated from closed history.</p>
+          </div>
+          <div class="ed-panel-actions">
+            <button type="button" class="ed-btn ed-btn-ghost ed-btn-sm" id="edRefreshBtn">Refresh Queue</button>
+            <button type="button" class="ed-btn ed-btn-ghost ed-btn-sm" id="edAddDemoReqBtn">Add Sample Request</button>
+          </div>
+        </div>
+
+        <div class="ed-table-wrap">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Accident ID</th>
+                <th>Hospital</th>
+                <th>Location &amp; GPS (Simulated)</th>
+                <th>Vehicle ID</th>
+                <th>Severity</th>
+                <th>Request Timestamp</th>
+                <th>Current Status</th>
+                <th>Hospital Actions</th>
+              </tr>
+            </thead>
+            <tbody id="edRequestsBody">
+              <!-- Populated dynamically by hospital.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Historical Requests (Completed / Rejected — Preserved from SQLite) -->
+      <section class="ed-panel" id="historicalRequestsSection">
+        <div class="ed-panel-header">
+          <div>
+            <h2 class="ed-panel-title">Historical Emergency Requests</h2>
+            <p class="ed-panel-subtitle">Previously completed or rejected records preserved in SQLite.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="ed-badge ed-badge-neutral" id="edHistoryCountBadge">0 Records</span>
+            <button type="button" class="ed-btn ed-btn-primary" id="edExportPdfBtn" style="padding:6px 12px;font-size:12px;">Download PDF Report</button>
+          </div>
+        </div>
+
+        <div class="ed-table-wrap">
+          <table class="ed-table">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Accident ID</th>
+                <th>Hospital</th>
+                <th>Location &amp; GPS (Simulated)</th>
+                <th>Vehicle ID</th>
+                <th>Severity</th>
+                <th>Request Timestamp</th>
+                <th>Final Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="edHistoryBody">
+              <!-- Populated dynamically by hospital.js -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Recent Synchronization Activity Log -->
+      <section class="ed-panel">
+        <div class="ed-panel-header">
+          <div>
+            <h2 class="ed-panel-title">ED Coordination Log</h2>
+            <p class="ed-panel-subtitle">Local record of incoming requests, acknowledgements, and status updates synced to Control Center.</p>
+          </div>
+          <span class="ed-badge ed-badge-neutral" id="edLogCountBadge">0 Events</span>
+        </div>
+        <div class="ed-log-list" id="edLogList">
+          <!-- Populated dynamically by hospital.js -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="ed-toast-region" id="edToastRegion" aria-live="polite"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    if (typeof window.L === 'undefined') {
+      document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />');
+      document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="hospital.js?v=2"></script>
+</body>
+</html>

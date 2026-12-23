@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golden Minute 2.0 · Vehicle Emergency System</title>
+  <meta name="description"
+    content="Golden Minute 2.0 Vehicle Emergency Reporting Dashboard with simulated GPS tracking, accident monitoring, manual SOS confirmation, and emergency report submission." />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""
+    onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';" />
+  <link rel="stylesheet" href="style.css?v=6" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- 1. HEADER -->
+    <header class="top-header">
+      <div class="brand-group">
+        <img src="assets/logo.svg" alt="Golden Minute 2.0 Logo" class="brand-logo" width="44" height="44" />
+        <div>
+          <div class="brand-kicker">GOLDEN MINUTE 2.0</div>
+          <h1 class="brand-title">Vehicle Emergency System</h1>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Dashboard sections">
+        <a href="#overview" class="nav-link">Overview</a>
+        <a href="#location" class="nav-link">Location</a>
+        <a href="#monitoring" class="nav-link">Monitoring</a>
+        <a href="#emergency" class="nav-link">SOS</a>
+        <a href="#activity" class="nav-link">Activity</a>
+      </nav>
+
+      <div class="header-meta">
+        <div class="conn-badge" id="systemConnBadge"
+          title="Connects to existing Golden Minute 2.0 Flask + Socket.IO backend at localhost:5000">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="systemConnText">Checking Backend…</span>
+        </div>
+        <div class="datetime-box" aria-live="polite">
+          <span class="datetime-date" id="headerDate">-- --- ----</span>
+          <span class="datetime-time mono" id="headerTime">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Demo Notice Banner -->
+      <section class="demo-banner" aria-label="Demonstration notice">
+        <span class="pill pill-blue">SIMULATION MODE</span>
+        <p>
+          <strong>Integrated Hackathon Demonstration:</strong> Connected to the existing Golden Minute 2.0 Flask + Socket.IO + SQLite backend (<span class="mono">POST /api/vehicle-reports</span>). Telemetry, GPS simulations, and emergency reports are for demonstration only — no real emergency services are contacted. Reports show <strong>Delivered to Control Center</strong> only after HTTP <span class="mono">201</span> confirmation.
+        </p>
+      </section>
+
+      <!-- Active Emergency Banner Slot -->
+      <div id="alertBannerSlot" aria-live="assertive"></div>
+
+      <!-- 2. MAIN DASHBOARD STATUS CARDS -->
+      <section id="overview" class="section-block" aria-labelledby="overviewHeading">
+        <div class="section-head">
+          <h2 id="overviewHeading" class="section-title">Main Dashboard Status</h2>
+          <span class="section-note">Live simulated telemetry overview</span>
+        </div>
+
+        <div class="status-grid">
+          <article class="kpi-card" id="kpiVehicleCard">
+            <div class="kpi-top">
+              <span class="kpi-label">Vehicle Status</span>
+              <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 17h14M6 12l2-5h8l2 5M4 17v-3a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <circle cx="7.5" cy="17" r="1.5" />
+                  <circle cx="16.5" cy="17" r="1.5" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpiVehicleStatus">Active</div>
+            <div class="kpi-sub" id="kpiVehicleSub">TN-59-GM-2048 · Normal Operation</div>
+          </article>
+
+          <article class="kpi-card" id="kpiDetectionCard">
+            <div class="kpi-top">
+              <span class="kpi-label">Accident Detection Status</span>
+              <span class="kpi-icon kpi-icon-green" id="kpiDetectionIcon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke-linejoin="round" />
+                  <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value text-green" id="kpiDetectionStatus">Normal</div>
+            <div class="kpi-sub" id="kpiDetectionSub">Rule-based sensor monitor armed</div>
+          </article>
+
+          <article class="kpi-card" id="kpiGpsCard">
+            <div class="kpi-top">
+              <span class="kpi-label">GPS Connectivity Status</span>
+              <span class="kpi-icon kpi-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" stroke-linejoin="round" />
+                  <circle cx="12" cy="11" r="2.2" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value text-blue" id="kpiGpsStatus">Available</div>
+            <div class="kpi-sub mono" id="kpiGpsSub">9.9195, 78.1193 (Simulated)</div>
+          </article>
+
+          <article class="kpi-card" id="kpiReportingCard">
+            <div class="kpi-top">
+              <span class="kpi-label">Emergency Reporting Status</span>
+              <span class="kpi-icon kpi-icon-red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 12h-4l-3 7-4-14-3 7H2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="kpiReportingStatus">Ready</div>
+            <div class="kpi-sub" id="kpiReportingSub">0 emergency report(s) submitted</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3. VEHICLE INFORMATION & 6. EMERGENCY SOS SECTION -->
+      <div class="two-col-grid">
+        <!-- 3. Vehicle Information -->
+        <section class="card" id="vehicle-info" aria-labelledby="vehicleInfoTitle">
+          <div class="card-head">
+            <div>
+              <h2 id="vehicleInfoTitle" class="card-title">Vehicle Information</h2>
+              <p class="card-sub">Saved locally in this browser and attached to every emergency report.</p>
+            </div>
+            <span class="pill pill-blue" id="vehicleTypePill">Car</span>
+          </div>
+
+          <form id="vehicleForm" class="form-grid">
+            <div class="field">
+              <label for="regNumberInput" class="field-label">Vehicle Registration Number</label>
+              <input type="text" id="regNumberInput" class="input mono" placeholder="TN-59-GM-2048" maxlength="20"
+                required />
+            </div>
+
+            <div class="field">
+              <label for="vehicleTypeSelect" class="field-label">Vehicle Type</label>
+              <select id="vehicleTypeSelect" class="input">
+                <option value="Car">Car</option>
+                <option value="Two-Wheeler (Bike)">Two-Wheeler (Bike)</option>
+                <option value="Auto Rickshaw">Auto Rickshaw</option>
+                <option value="Commercial Van">Commercial Van</option>
+                <option value="Bus / Heavy Vehicle">Bus / Heavy Vehicle</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="driverNameInput" class="field-label">Driver Name</label>
+              <input type="text" id="driverNameInput" class="input" placeholder="Arjun Kumar" maxlength="50" required />
+            </div>
+
+            <div class="field">
+              <label for="contactNumberInput" class="field-label">Contact Number</label>
+              <input type="tel" id="contactNumberInput" class="input mono" placeholder="+91 98421 10203" maxlength="20"
+                required />
+            </div>
+
+            <div class="form-summary-strip">
+              <div>
+                <span class="summary-label">Active Registration</span>
+                <span class="summary-value mono" id="displayRegNumber">TN-59-GM-2048</span>
+              </div>
+              <div>
+                <span class="summary-label">Driver &amp; Contact</span>
+                <span class="summary-value" id="displayDriverSummary">Arjun Kumar · +91 98421 10203</span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-blue">Save Vehicle Info</button>
+              <button type="button" class="btn btn-ghost" id="resetProfileBtn">Restore Demo</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 6. Emergency Section -->
+        <section class="card emergency-card" id="emergency" aria-labelledby="emergencyTitle">
+          <div class="card-head">
+            <div>
+              <h2 id="emergencyTitle" class="card-title">Emergency SOS &amp; Report Submission</h2>
+              <p class="card-sub">Press SOS for an immediate confirmation prompt, or submit an accident report directly.
+              </p>
+            </div>
+            <span class="pill pill-red">HIGH PRIORITY</span>
+          </div>
+
+          <div class="sos-stage">
+            <button type="button" class="sos-button" id="manualSosBtn" aria-label="Trigger Manual Emergency SOS">
+              <span class="sos-pulse" aria-hidden="true"></span>
+              <span class="sos-label">SOS</span>
+              <span class="sos-sublabel">MANUAL EMERGENCY</span>
+            </button>
+
+            <div class="sos-controls">
+              <div class="field">
+                <label for="incidentNoteInput" class="field-label">Incident Note (optional)</label>
+                <input type="text" id="incidentNoteInput" class="input" maxlength="100"
+                  placeholder="e.g., Rear-end impact near junction, occupant conscious" />
+              </div>
+              <div class="field">
+                <label for="reportSeveritySelect" class="field-label">Reported Severity</label>
+                <select id="reportSeveritySelect" class="input">
+                  <option value="Critical">Critical — Immediate Care</option>
+                  <option value="High">High — Urgent Assistance</option>
+                  <option value="Moderate">Moderate — Medical Check</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-red" id="submitReportBtn">Submit Accident Report</button>
+                <button type="button" class="btn btn-ghost" id="testAlertBtn">Preview Alert Confirmation</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sos-footer-meta">
+            <span>Last Alert: <strong class="mono" id="lastAlertTime">None yet</strong></span>
+            <span>Transmission Mode: <strong class="mono text-blue">Simulated Queue</strong></span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 4. LOCATION SECTION -->
+      <section class="card" id="location" aria-labelledby="locationTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="locationTitle" class="card-title">Vehicle Location &amp; Interactive Map</h2>
+            <p class="card-sub">Powered by Leaflet and OpenStreetMap (no API key required). Click the map or drag the
+              marker to update coordinates.</p>
+          </div>
+          <div class="btn-row">
+            <span class="pill pill-green" id="locationAvailBadge">Location Available</span>
+            <div class="seg-toggle" role="group" aria-label="Map appearance">
+              <button type="button" class="seg-btn active" data-map-theme="street">Street</button>
+              <button type="button" class="seg-btn" data-map-theme="dark">Dark</button>
+            </div>
+            <button type="button" class="btn btn-blue btn-sm" id="useDeviceGpsBtn">Use Device GPS</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="resetMapViewBtn">Center Map</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="toggleGpsAvailBtn">Simulate GPS Loss</button>
+          </div>
+        </div>
+
+        <div class="location-layout">
+          <div class="map-frame" id="vehicleMap" aria-label="Interactive OpenStreetMap vehicle location"></div>
+
+          <div class="location-panel">
+            <div class="loc-readout">
+              <span class="loc-label">Latitude</span>
+              <span class="loc-val mono" id="displayLat">9.919500</span>
+            </div>
+            <div class="loc-readout">
+              <span class="loc-label">Longitude</span>
+              <span class="loc-val mono" id="displayLng">78.119300</span>
+            </div>
+            <div class="loc-readout">
+              <span class="loc-label">Active Location</span>
+              <span class="loc-place" id="displayPlace">Periyar Junction, Madurai</span>
+            </div>
+            <div class="loc-readout">
+              <span class="loc-label">Availability &amp; Source</span>
+              <span class="loc-source mono" id="displayGpsSource">Simulated Corridor</span>
+            </div>
+
+            <div class="field">
+              <label for="presetLocationSelect" class="field-label">Simulated Route Preset (Madurai)</label>
+              <select id="presetLocationSelect" class="input">
+                <option value="0">Periyar Junction (9.9195, 78.1193)</option>
+                <option value="1">Mattuthavani Ring Road (9.9348, 78.1462)</option>
+                <option value="2">Goripalayam Bridge (9.9391, 78.1217)</option>
+                <option value="3">Kalavasal Bypass (9.9078, 78.1066)</option>
+                <option value="4">Teppakulam East (9.9125, 78.1395)</option>
+              </select>
+            </div>
+
+            <div class="coord-inputs">
+              <div class="field">
+                <label for="latInput" class="field-label">Set Lat</label>
+                <input type="number" id="latInput" class="input mono" step="0.0001" min="-90" max="90" value="9.9195" />
+              </div>
+              <div class="field">
+                <label for="lngInput" class="field-label">Set Lng</label>
+                <input type="number" id="lngInput" class="input mono" step="0.0001" min="-180" max="180"
+                  value="78.1193" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="applyCoordsBtn">Update Map Pin</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE VEHICLE SENSOR MONITORING MODULE (Read-Only Telemetry — No Alerts Generated) -->
+      <section class="card" id="live-sensor-monitoring" aria-labelledby="liveSensorTitle">
+        <div class="card-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="pill pill-amber" id="lsmModeBadge">SIMULATION MODE</span>
+              <span class="pill pill-neutral" id="lsmRunStateBadge">Stopped</span>
+            </div>
+            <h2 id="liveSensorTitle" class="card-title">LIVE VEHICLE SENSOR MONITORING</h2>
+            <p class="card-sub">Live telemetry display structured for future ESP32 + MPU6050 + GPS hardware. Read-only monitoring stage — does not generate emergency alerts.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-blue btn-sm" id="lsmStartBtn">Start Monitoring</button>
+            <button type="button" class="btn btn-red btn-sm" id="lsmStopBtn" disabled>Stop Monitoring</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="lsmResetBtn">Reset</button>
+          </div>
+        </div>
+
+        <div class="lsm-meta-bar">
+          <span>Data Source: <strong class="mono" id="lsmSourceLabel">Simulated Generator (ESP32-Ready)</strong></span>
+          <span>Last Updated: <strong class="mono text-blue" id="lsmLastUpdated">—</strong></span>
+        </div>
+
+        <!-- Accelerometer -->
+        <div class="lsm-group">
+          <div class="lsm-group-title">ACCELEROMETER</div>
+          <div class="lsm-grid-3">
+            <article class="lsm-card">
+              <span class="lsm-label">Acceleration X</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmAccelX">0.00</span><span class="lsm-unit mono">m/s²</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">Acceleration Y</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmAccelY">0.00</span><span class="lsm-unit mono">m/s²</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">Acceleration Z</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmAccelZ">9.81</span><span class="lsm-unit mono">m/s²</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Gyroscope -->
+        <div class="lsm-group">
+          <div class="lsm-group-title">GYROSCOPE</div>
+          <div class="lsm-grid-3">
+            <article class="lsm-card">
+              <span class="lsm-label">Angular Velocity X</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmGyroX">0.0</span><span class="lsm-unit mono">°/s</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">Angular Velocity Y</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmGyroY">0.0</span><span class="lsm-unit mono">°/s</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">Angular Velocity Z</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmGyroZ">0.0</span><span class="lsm-unit mono">°/s</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Vehicle Data -->
+        <div class="lsm-group">
+          <div class="lsm-group-title">VEHICLE DATA</div>
+          <div class="lsm-grid-4">
+            <article class="lsm-card">
+              <span class="lsm-label">Vehicle Speed</span>
+              <div class="lsm-reading"><span class="lsm-value mono" id="lsmSpeed">0.0</span><span class="lsm-unit mono">km/h</span></div>
+              <span class="lsm-tag">SIMULATION MODE</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">GPS Latitude</span>
+              <div class="lsm-reading"><span class="lsm-value mono lsm-value-sm" id="lsmGpsLat">9.919500</span><span class="lsm-unit mono">°</span></div>
+              <span class="lsm-tag" id="lsmLatTag">SIMULATED</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">GPS Longitude</span>
+              <div class="lsm-reading"><span class="lsm-value mono lsm-value-sm" id="lsmGpsLng">78.119300</span><span class="lsm-unit mono">°</span></div>
+              <span class="lsm-tag" id="lsmLngTag">SIMULATED</span>
+            </article>
+            <article class="lsm-card">
+              <span class="lsm-label">GPS Accuracy</span>
+              <div class="lsm-reading"><span class="lsm-value mono lsm-value-sm" id="lsmGpsAcc">N/A</span><span class="lsm-unit mono" id="lsmGpsAccUnit"></span></div>
+              <span class="lsm-tag" id="lsmAccTag">When Available</span>
+            </article>
+          </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div class="lsm-group">
+          <div class="lsm-group-title">CONNECTION STATUS</div>
+          <div class="lsm-grid-4">
+            <article class="lsm-card lsm-conn-card">
+              <span class="lsm-label">ESP32 Connection</span>
+              <span class="pill pill-amber" id="lsmConnEsp32">Simulated (Ready)</span>
+            </article>
+            <article class="lsm-card lsm-conn-card">
+              <span class="lsm-label">MPU6050 Connection</span>
+              <span class="pill pill-amber" id="lsmConnMpu">Simulated (Ready)</span>
+            </article>
+            <article class="lsm-card lsm-conn-card">
+              <span class="lsm-label">GPS Connection</span>
+              <span class="pill pill-green" id="lsmConnGps">Available (Simulated)</span>
+            </article>
+            <article class="lsm-card lsm-conn-card">
+              <span class="lsm-label">Backend Connection</span>
+              <span class="pill pill-neutral" id="lsmConnBackend">Checking…</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SENSOR THRESHOLD CONFIGURATION MODULE (Works with Live Vehicle Sensor Monitoring — No Alerts Sent) -->
+      <section class="card" id="sensor-threshold-config" aria-labelledby="stcTitle">
+        <div class="card-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="pill pill-amber">DEMONSTRATION VALUES</span>
+              <span class="pill pill-green" id="stcOverallBadge">All Parameters Normal</span>
+            </div>
+            <h2 id="stcTitle" class="card-title">SENSOR THRESHOLD CONFIGURATION</h2>
+            <p class="card-sub">Configurable limits linked directly to <strong>LIVE VEHICLE SENSOR MONITORING</strong>. Initial values are for demonstration only — <strong>not scientifically validated accident limits</strong>. No emergency reports are sent in this stage.</p>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="stcSavedMeta">Using Demo Defaults</span>
+        </div>
+
+        <form id="stcForm" novalidate>
+          <div class="stc-grid">
+            <div class="field">
+              <label for="stcAccelX" class="field-label">Acceleration X Limit (m/s²)</label>
+              <input type="number" step="0.1" min="0.5" max="150" id="stcAccelX" class="input mono" required />
+            </div>
+            <div class="field">
+              <label for="stcAccelY" class="field-label">Acceleration Y Limit (m/s²)</label>
+              <input type="number" step="0.1" min="0.5" max="150" id="stcAccelY" class="input mono" required />
+            </div>
+            <div class="field">
+              <label for="stcAccelZ" class="field-label">Acceleration Z Limit (m/s²)</label>
+              <input type="number" step="0.1" min="1.0" max="150" id="stcAccelZ" class="input mono" required />
+            </div>
+            <div class="field">
+              <label for="stcGyroX" class="field-label">Gyroscope X Limit (°/s)</label>
+              <input type="number" step="1" min="5" max="500" id="stcGyroX" class="input mono" required />
+            </div>
+            <div class="field">
+              <label for="stcGyroY" class="field-label">Gyroscope Y Limit (°/s)</label>
+              <input type="number" step="1" min="5" max="500" id="stcGyroY" class="input mono" required />
+            </div>
+            <div class="field">
+              <label for="stcGyroZ" class="field-label">Gyroscope Z Limit (°/s)</label>
+              <input type="number" step="1" min="5" max="500" id="stcGyroZ" class="input mono" required />
+            </div>
+            <div class="field">
+              <label for="stcSpeed" class="field-label">Vehicle Speed Limit (km/h)</label>
+              <input type="number" step="1" min="5" max="240" id="stcSpeed" class="input mono" required />
+            </div>
+          </div>
+
+          <div class="stc-error" id="stcErrorBox" hidden role="alert"></div>
+
+          <div class="stc-actions">
+            <span class="stc-hint">Tip: Lower any limit below the live reading (e.g., Speed to <span class="mono">30</span> km/h) and start monitoring to see live Abnormal highlighting.</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="stcRestorePrevBtn" disabled>Restore Previous Settings</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="stcResetDefaultBtn">Reset to Default</button>
+              <button type="submit" class="btn btn-blue btn-sm" id="stcSaveBtn">Save Thresholds</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="table-wrap stc-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Sensor Parameter</th>
+                <th>Current Reading</th>
+                <th>Configured Threshold (Demo)</th>
+                <th>Difference from Threshold</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="stcCompareBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- AUTOMATIC ACCIDENT ASSESSMENT ENGINE (Independent Module — No Reports Sent) -->
+      <section class="card" id="assessment-engine" aria-labelledby="aaeTitle">
+        <div class="card-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="pill pill-amber">DEMONSTRATION PROTOTYPE · NOT VALIDATED</span>
+              <span class="pill pill-green" id="aaeStateBadge">NORMAL</span>
+              <span class="pill pill-neutral" id="aaeLatchBadge">Armed</span>
+            </div>
+            <h2 id="aaeTitle" class="card-title">AUTOMATIC ACCIDENT ASSESSMENT ENGINE</h2>
+            <p class="card-sub">Independently evaluates <strong>filtered</strong> live sensor readings against configured thresholds using multi-signal agreement and persistence. GPS is attached as location context only — never decides an accident. Triggers the <strong>Automatic Emergency Alert Integration</strong> module below on a new episode.</p>
+          </div>
+          <button type="button" class="btn btn-blue btn-sm" id="aaeRearmBtn">Reset / Re-Arm Engine</button>
+        </div>
+
+        <!-- Three State Cards -->
+        <div class="state-cards" role="status" aria-live="polite">
+          <div class="state-card state-normal active" id="aaeCardNormal">
+            <div class="state-card-head">
+              <span class="state-dot dot-green"></span>
+              <strong>NORMAL</strong>
+            </div>
+            <p>All evaluated filtered parameters are within configured operating limits.</p>
+          </div>
+          <div class="state-card state-warning" id="aaeCardAbnormal">
+            <div class="state-card-head">
+              <span class="state-dot dot-amber"></span>
+              <strong>ABNORMAL MOVEMENT</strong>
+            </div>
+            <p>One or more parameters show unusual readings (or below required persistence).</p>
+          </div>
+          <div class="state-card state-accident" id="aaeCardAccident">
+            <div class="state-card-head">
+              <span class="state-dot dot-red"></span>
+              <strong>POTENTIAL ACCIDENT</strong>
+            </div>
+            <p>Multiple relevant signals met configured conditions for the required duration.</p>
+          </div>
+        </div>
+
+        <!-- Engine Controls & Simulation Feeders -->
+        <div class="aae-controls-bar">
+          <div class="aae-persist-field">
+            <label for="aaePersistenceInput" class="field-label" style="margin:0;white-space:nowrap;">Persistence (samples):</label>
+            <input type="number" id="aaePersistenceInput" class="input mono" min="2" max="10" step="1" value="3" style="width:70px;padding:5px 8px;" />
+            <span class="mono" style="font-size:12px;color:var(--text-muted);" id="aaePersistProgress">0 / 3</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="aaeTestNormalBtn">Simulate Normal</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="aaeTestSpikeBtn" title="Sends 1 isolated spike — should stay ABNORMAL MOVEMENT">Simulate Isolated Spike</button>
+            <button type="button" class="btn btn-red btn-sm" id="aaeTestAccidentBtn" title="Sends sustained multi-signal frames — reaches POTENTIAL ACCIDENT">Simulate Sustained Event</button>
+          </div>
+        </div>
+
+        <!-- Summary & Contributing Details -->
+        <div class="aae-details-grid">
+          <div class="aae-detail-box">
+            <span class="summary-label">Assessment Summary</span>
+            <p id="aaeSummaryText" class="aae-summary-text">Waiting for live sensor samples. All filtered readings are currently within configured limits.</p>
+          </div>
+          <div class="aae-detail-box">
+            <span class="summary-label">Contributing Parameters</span>
+            <div class="aae-chips" id="aaeContributors">
+              <span class="pill pill-neutral">None</span>
+            </div>
+          </div>
+          <div class="aae-detail-box">
+            <span class="summary-label">Detection Timestamp</span>
+            <strong class="mono" id="aaeTimestamp" style="font-size:14px;color:var(--text);">—</strong>
+            <span class="mono" style="font-size:11px;color:var(--text-muted);" id="aaeEpisodeMeta">Episode count: 0</span>
+          </div>
+        </div>
+
+        <!-- Sensor Data Snapshot -->
+        <details class="aae-snapshot-details">
+          <summary>View Filtered Sensor Data Snapshot (JSON — Location Context Only)</summary>
+          <pre class="json-viewer mono" id="aaeSnapshotJson" style="margin-top:8px;"></pre>
+        </details>
+      </section>
+
+      <!-- AUTOMATIC EMERGENCY ALERT INTEGRATION MODULE (Connected to POST /api/vehicle-reports) -->
+      <section class="card" id="auto-alert-integration" aria-labelledby="aaiTitle">
+        <div class="card-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+              <span class="pill pill-amber">SIMULATION MODE · AUTO_SENSOR</span>
+              <span class="pill pill-neutral" id="aaiStatusBadge">Idle — Waiting for Event</span>
+            </div>
+            <h2 id="aaiTitle" class="card-title">AUTOMATIC EMERGENCY ALERT INTEGRATION</h2>
+            <p class="card-sub">Automatically generates and sends <span class="mono">AUTO_SENSOR</span> reports to the existing <span class="mono">POST /api/vehicle-reports</span> endpoint when the Assessment Engine latches a new <strong>POTENTIAL ACCIDENT</strong> episode. Confirmed only after HTTP <span class="mono">201</span> receipt.</p>
+          </div>
+          <div class="btn-row">
+            <label class="checkbox-label" style="font-size:12px;">
+              <input type="checkbox" id="aaiAutoSendToggle" checked />
+              <span>Auto-send on POTENTIAL ACCIDENT</span>
+            </label>
+            <button type="button" class="btn btn-red btn-sm" id="aaiRetryBtn" hidden>Retry Delivery</button>
+          </div>
+        </div>
+
+        <!-- 5 Delivery States Progress Strip -->
+        <div class="aai-states-strip" role="status" aria-live="polite">
+          <div class="aai-step" id="aaiStepPreparing">Preparing Alert</div>
+          <div class="aai-step" id="aaiStepSending">Sending to Control Center</div>
+          <div class="aai-step" id="aaiStepDelivered">Delivered Successfully</div>
+          <div class="aai-step" id="aaiStepFailed">Delivery Failed</div>
+          <div class="aai-step" id="aaiStepRetry">Retry Available</div>
+        </div>
+
+        <!-- Latest Automatic Delivery Details -->
+        <div class="aai-summary-grid">
+          <div class="aae-detail-box">
+            <span class="summary-label">Latest Auto Report ID</span>
+            <strong class="mono" id="aaiReportId">—</strong>
+            <span class="mono" style="font-size:11px;color:var(--text-muted);" id="aaiAccidentId">Accident ID: —</span>
+          </div>
+          <div class="aae-detail-box">
+            <span class="summary-label">Backend Receipt / Response</span>
+            <strong class="mono" id="aaiReceiptInfo">No delivery attempted yet</strong>
+            <span style="font-size:11.5px;color:var(--text-muted);" id="aaiErrorText">Trigger: AUTO_SENSOR · Existing Flask backend</span>
+          </div>
+          <div class="aae-detail-box">
+            <span class="summary-label">Duplicate Protection</span>
+            <strong class="mono text-green" id="aaiDedupInfo">0 episode(s) dispatched</strong>
+            <span style="font-size:11.5px;color:var(--text-muted);">Same episode ID reused on retry (HTTP 409 safe)</span>
+          </div>
+        </div>
+
+        <details class="aae-snapshot-details">
+          <summary>View Latest Auto-Generated Payload Sent to POST /api/vehicle-reports</summary>
+          <pre class="json-viewer mono" id="aaiPayloadPreview" style="margin-top:8px;"></pre>
+        </details>
+      </section>
+
+      <!-- 5. ACCIDENT MONITORING -->
+      <section class="card" id="monitoring" aria-labelledby="monitoringTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="monitoringTitle" class="card-title">Accident Monitoring &amp; Sensor Simulation</h2>
+            <p class="card-sub">Simulated IMU sensor monitoring (ESP32 + MPU6050 ready). Rule-based states below are for demonstration, not validated accident detection.</p>
+          </div>
+          <div class="btn-row">
+            <span class="pill pill-green" id="sensorStatusBadge">Sensors Online (Simulated)</span>
+            <button type="button" class="btn btn-blue btn-sm" id="toggleLiveMonitorBtn">Start Live Monitor</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="toggleSensorBtn">Pause Monitor</button>
+          </div>
+        </div>
+
+        <!-- State Selector Cards -->
+        <div class="state-cards" role="group" aria-label="Accident detection simulation states">
+          <button type="button" class="state-card state-normal active" data-sim-state="normal" id="simNormalBtn">
+            <div class="state-card-head">
+              <span class="state-dot dot-green"></span>
+              <strong>Normal</strong>
+            </div>
+            <p>Smooth driving, baseline G-force (~1.0g), stable gyroscope.</p>
+          </button>
+
+          <button type="button" class="state-card state-warning" data-sim-state="warning" id="simWarningBtn">
+            <div class="state-card-head">
+              <span class="state-dot dot-amber"></span>
+              <strong>Warning</strong>
+            </div>
+            <p>Harsh braking or sharp swerve detected. Driver monitoring active.</p>
+          </button>
+
+          <button type="button" class="state-card state-accident" data-sim-state="accident" id="simAccidentBtn">
+            <div class="state-card-head">
+              <span class="state-dot dot-red"></span>
+              <strong>Potential Accident</strong>
+            </div>
+            <p>Severe impact &amp; tilt spike detected. Opens driver verification before sending report.</p>
+          </button>
+        </div>
+
+        <!-- Sensor Telemetry Readouts -->
+        <div class="telemetry-grid">
+          <div class="telemetry-panel">
+            <div class="telemetry-title">Accelerometer (g-force)</div>
+            <div class="axis-row" id="accelReadings"></div>
+          </div>
+
+          <div class="telemetry-panel">
+            <div class="telemetry-title">Gyroscope (°/s)</div>
+            <div class="axis-row" id="gyroReadings"></div>
+          </div>
+
+          <div class="telemetry-panel assessment-panel">
+            <div class="telemetry-title">Rule-Based Assessment</div>
+            <div id="assessmentSummary" class="assessment-body"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. RECENT ACTIVITY & GENERATED REPORTS -->
+      <section class="card" id="activity" aria-labelledby="activityTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="activityTitle" class="card-title">Recent Activity &amp; Generated Reports</h2>
+            <p class="card-sub">Track vehicle events, emergency reports, and simulated transmission status.</p>
+          </div>
+          <div class="btn-row">
+            <div class="seg-toggle" role="tablist" aria-label="Activity view">
+              <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-tab="reports">All
+                Reports (<span id="reportsCountTab">0</span>)</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-tab="auto-log">Auto Alert
+                Log (<span id="autoLogCountTab">0</span>)</button>
+              <button type="button" class="seg-btn" role="tab" aria-selected="false" data-tab="timeline">Vehicle
+                Activity (<span id="activityCountTab">0</span>)</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshReportsBtn" title="Sync statuses from GET /api/vehicle-reports">Refresh Status</button>
+            <button type="button" class="btn btn-red btn-sm" id="exportPdfBtn">Download PDF</button>
+            <button type="button" class="btn btn-blue btn-sm" id="exportReportsBtn">Export JSON</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearDataBtn">Clear Log</button>
+          </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="tabReportsPanel" class="tab-panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Report ID</th>
+                  <th>Trigger</th>
+                  <th>Vehicle &amp; Driver</th>
+                  <th>GPS Coordinates</th>
+                  <th>Severity</th>
+                  <th>Timestamp</th>
+                  <th>Transmission Status</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Auto Alert Transmission History Tab -->
+        <div id="tabAutoLogPanel" class="tab-panel" hidden>
+          <ul class="activity-list" id="autoAlertHistoryList"></ul>
+        </div>
+
+        <!-- Activity Timeline Tab -->
+        <div id="tabTimelinePanel" class="tab-panel" hidden>
+          <ul class="activity-list" id="activityList"></ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Golden Minute 2.0 · Vehicle Emergency System (<span class="mono">vehicle-emergency/</span>)</span>
+      <span>Connected to existing Flask backend (<span class="mono">POST /api/vehicle-reports</span> · <span class="mono">GET /api/vehicle-reports</span>)</span>
+    </footer>
+  </div>
+
+  <!-- Emergency Alert Confirmation Modal -->
+  <div class="modal-backdrop" id="sosConfirmModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="sosConfirmTitle">
+    <div class="modal-card modal-danger">
+      <div class="modal-head">
+        <div>
+          <span class="pill pill-red">EMERGENCY CONFIRMATION</span>
+          <h3 id="sosConfirmTitle" class="modal-title">Confirm Simulated Emergency Alert</h3>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeSosModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead" id="sosConfirmLead">
+          Review and <strong>edit any emergency details below</strong> before confirming transmission to Control Center.
+        </p>
+        <div class="confirm-id-bar">
+          <div>
+            <span class="summary-label">Unique Emergency Report ID</span>
+            <strong class="mono text-red" id="sosConfirmReportId">SOS-—</strong>
+          </div>
+          <span class="pill pill-amber">Editable Preview · Pending Confirmation</span>
+        </div>
+        <div class="form-grid" id="sosConfirmEditGrid">
+          <div class="field">
+            <label for="sosEditSeverity" class="field-label">Severity</label>
+            <select id="sosEditSeverity" class="input">
+              <option value="Critical">Critical — Immediate Care</option>
+              <option value="High">High — Urgent Assistance</option>
+              <option value="Moderate">Moderate — Medical Check</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sosEditRegNumber" class="field-label">Vehicle Registration Number</label>
+            <input type="text" id="sosEditRegNumber" class="input mono" maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="sosEditVehicleType" class="field-label">Vehicle Type</label>
+            <select id="sosEditVehicleType" class="input">
+              <option value="Car">Car</option>
+              <option value="Two-Wheeler (Bike)">Two-Wheeler (Bike)</option>
+              <option value="Auto Rickshaw">Auto Rickshaw</option>
+              <option value="Commercial Van">Commercial Van</option>
+              <option value="Bus / Heavy Vehicle">Bus / Heavy Vehicle</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sosEditDriverName" class="field-label">Driver Name</label>
+            <input type="text" id="sosEditDriverName" class="input" maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="sosEditContact" class="field-label">Contact Number</label>
+            <input type="tel" id="sosEditContact" class="input mono" maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="sosEditPlace" class="field-label">Location Name</label>
+            <input type="text" id="sosEditPlace" class="input" maxlength="80" />
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <label for="sosEditNote" class="field-label">Incident Note</label>
+            <input type="text" id="sosEditNote" class="input" maxlength="120" placeholder="Describe the situation (optional)" />
+          </div>
+          <div style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);">
+            <span id="sosEditCoordsText" class="mono">GPS: —</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="sosEditOnMapBtn">Modify Pin on Map</button>
+          </div>
+        </div>
+        <div class="confirm-summary" id="sosConfirmSummary" hidden></div>
+        <details class="confirm-json-details">
+          <summary>Preview Emergency Report JSON</summary>
+          <pre class="json-viewer mono" id="sosConfirmJson"></pre>
+        </details>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:11.5px;color:#8AA0C4;margin-right:auto;">Simulated locally — no real emergency request
+          sent.</span>
+        <button type="button" class="btn btn-ghost" id="cancelSosConfirmBtn">Cancel Emergency</button>
+        <button type="button" class="btn btn-red" id="confirmSosSendBtn">Confirm Emergency Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Automatic Detection Driver Verification Modal (Independent of Manual SOS) -->
+  <div class="modal-backdrop" id="autoVerifyModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="autoVerifyTitle">
+    <div class="modal-card modal-amber">
+      <div class="modal-head">
+        <div>
+          <span class="pill pill-amber">AUTO_SENSOR · DRIVER VERIFICATION</span>
+          <h3 id="autoVerifyTitle" class="modal-title">Potential Accident Detected — Are You Safe?</h3>
+          <p class="card-sub">Multi-parameter simulated threshold breached for sustained duration. Cancel if false alert, or escalate to Control Center.</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="auto-timer-box">
+          <div>
+            <span class="summary-label">Auto-Escalation Countdown</span>
+            <strong class="mono text-amber" id="autoVerifyReportId">AUTO-—</strong>
+          </div>
+          <div class="auto-countdown-num mono" id="autoVerifySeconds">15</div>
+        </div>
+        <div class="auto-bar-track">
+          <div class="auto-bar-fill" id="autoVerifyBar" style="width:100%"></div>
+        </div>
+        <div class="confirm-summary" id="autoVerifySummary"></div>
+      </div>
+      <div class="modal-foot" style="flex-wrap:wrap;">
+        <button type="button" class="btn btn-ghost btn-sm" id="autoManualSosOverrideBtn" style="margin-right:auto;">Manual SOS Override</button>
+        <button type="button" class="btn btn-blue" id="autoCancelFalseBtn">False Alert — I Am Safe</button>
+        <button type="button" class="btn btn-red" id="autoEscalateNowBtn">Confirm &amp; Escalate Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report JSON Inspection Modal -->
+  <div class="modal-backdrop" id="reportJsonModal" hidden role="dialog" aria-modal="true"
+    aria-labelledby="reportJsonTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="reportJsonTitle" class="modal-title mono">Report Payload</h3>
+          <p class="card-sub">Structured JSON payload synced with <span class="mono">POST /api/vehicle-reports</span>.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeJsonModalBtn">Close</button>
+      </div>
+      <div class="modal-body">
+        <pre class="json-viewer mono" id="reportJsonContent"></pre>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-red btn-sm" id="downloadSinglePdfBtn">Download PDF</button>
+        <button type="button" class="btn btn-blue btn-sm" id="copyJsonBtn">Copy JSON</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="doneJsonBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    if (typeof window.L === 'undefined') {
+      document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />');
+      document.write('<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    }
+  </script>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="script.js?v=9"></script>
+</body>
+
+</html>
