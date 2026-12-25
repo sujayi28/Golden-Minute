@@ -154,8 +154,8 @@ The project is evaluated using different operating scenarios.
 
 ### Project Demonstration
 
-- **GitHub Repository:** [Insert GitHub Repository Link]
-- **Demo Video:** [Insert Demo Video Link]
+- **GitHub Repository:** https://github.com/sujayi28/Golden-Minute.git
+- **Demo Video:** https://drive.google.com/drive/folders/1OtM3eJv1lZECV0nvj2UAJcacmLxuuusy
 - **Project Presentation:** [Insert PPT Link]
 - **Architecture Diagram:** Available in the Architecture folder.
 
