@@ -15,7 +15,7 @@ During road accidents, delays in reporting, inaccurate location information, fra
 
 Existing accident-reporting solutions may notify emergency contacts without providing an integrated workflow for control center monitoring, hospital confirmation and ambulance coordination.
 
-Golden Minute 2.0 addresses these challenges through a connected emergency response ecosystem.
+Golden Minute addresses these challenges through a connected emergency response ecosystem.
 
 ---
 
@@ -191,4 +191,4 @@ Implement Dijkstra's shortest-path algorithm and validate GPS-based routing, hos
 
 **From Crash Detection to Confirmed Care.**
 
-Golden Minute 2.0 aims to create a connected emergency response ecosystem where accident alerts, location sharing, hospital readiness and ambulance coordination work together to support faster medical assistance.
+Golden Minute aims to create a connected emergency response ecosystem where accident alerts, location sharing, hospital readiness and ambulance coordination work together to support faster medical assistance.
