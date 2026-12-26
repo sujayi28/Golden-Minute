@@ -1,183 +1,194 @@
-# GOLDEN MINUTE 2.0
+# 🚑 Golden Minute 
 ### Hybrid IoT-Based Accident Detection and Emergency Response System
 
-**Team Name:** 404 THINKERS  
-**Project Name:** Golden Minute 2.0  
-**Domain:** Road Safety | IoT | Emergency Response | Smart Transportation
+**Team 404 THINKERS**
+
+Golden Minute  is a hybrid IoT-based road safety solution designed to bridge the gap between accident detection and emergency medical assistance. It connects vehicle-based crash detection, a mobile application, a centralized emergency control center and hospital dashboards through a unified platform.
+
+The system aims to reduce emergency response delays through automatic crash alerts, manual SOS reporting, GPS-based location sharing, hospital availability confirmation and shortest-road-route identification.
 
 ---
 
-## 1. THEME AND PROBLEM
+## 🎯 Problem Statement
 
-### Problem Statement
+During road accidents, delays in reporting, inaccurate location information, fragmented communication and uncertainty about hospital availability can affect emergency medical response.
 
-Road accidents can lead to critical situations where delays in emergency response increase the risk to victims. In many cases, emergency services are not informed immediately, resulting in delays in providing medical assistance.
+Existing accident-reporting solutions may notify emergency contacts without providing an integrated workflow for control center monitoring, hospital confirmation and ambulance coordination.
 
-Golden Minute 2.0 addresses this challenge by developing a hybrid accident detection and emergency response system that aims to reduce the time between accident occurrence and emergency notification.
-
-## 2. SOLUTION OVERVIEW
-
-Golden Minute 2.0 is a hybrid IoT-based accident detection and emergency response system that combines sensor-based monitoring with a manual SOS mechanism.
-
-The system provides:
-
-- Sensor-based accident assessment using configured threshold values.
-- Manual SOS activation for emergency situations.
-- Automated alert generation when monitored parameters cross configured thresholds.
-- Emergency notification through the connected web application.
-- Hospital dashboard for receiving and viewing emergency alerts.
-- Centralized monitoring of emergency information.
-
-**Primary Users:**
-- Vehicle users and drivers.
-- Emergency response teams.
-- Hospitals and healthcare providers.
-
-## 3. HOW IT WORKS
-
-### System Architecture and Working Process
-
-The system follows a hybrid approach combining sensor inputs and manual emergency activation.
-
-**Step 1 – Sensor Monitoring**
-
-Sensors monitor selected vehicle-related parameters and provide readings to the accident assessment system.
-
-**Step 2 – Threshold-Based Assessment**
-
-The accident assessment engine evaluates the incoming sensor values against predefined threshold conditions.
-
-**Step 3 – Accident Alert Generation**
-
-When the configured conditions indicate a possible accident, the system generates an emergency alert.
-
-**Step 4 – Manual SOS**
-
-The user can manually activate the SOS option whenever emergency assistance is required.
-
-**Step 5 – Emergency Notification**
-
-The emergency information is transmitted through the web application to the emergency response interface.
-
-**Step 6 – Hospital Dashboard**
-
-The hospital dashboard displays the received emergency information for response coordination.
-
-### Hybrid Detection Approach
-
-1. Automatic sensor-based assessment.
-2. Manual SOS activation.
-
-Both approaches are incorporated to support emergency notification.
-
-## 4. SETUP AND RUN
-
-### Software Requirements
-
-- Visual Studio Code
-- Web Browser (Google Chrome recommended)
-- Python (for the Python-based application components)
-- Git
-- GitHub
-
-### Installation and Execution
-
-**Step 1:** Download or clone the project repository.
-
-**Step 2:** Open the project folder in Visual Studio Code.
-
-**Step 3:** Install the required dependencies using the provided requirements file, where applicable.
-
-```bash
-pip install -r requirements.txt
-```
-
-**Step 4:** Run the respective application components using their configured execution commands.
-
-**Step 5:** Open the website interfaces in a web browser.
-
-**Step 6:** Test the manual SOS functionality and configured threshold-based alert scenarios.
-
-**Note:** Hardware-dependent functions require the corresponding sensor/controller setup. Website simulations can be tested independently.
-
-## 5. DATA OR COMPONENTS
-
-### Hardware Components
-
-- IoT-based sensor system.
-- Microcontroller for sensor data processing.
-- Supporting electronic components and connections.
-
-### Software Components
-
-- HTML
-- CSS
-- JavaScript
-- Python
-- Visual Studio Code
-- Git and GitHub
-
-### Main System Modules
-
-1. Sensor Monitoring Module
-2. Accident Assessment Engine
-3. Manual SOS Module
-4. Emergency Notification Module
-5. Hospital Dashboard
-
-Component specifications and costs will be documented according to the final prototype configuration.
-
-## 6. RESULTS
-
-### Testing and Expected System Behaviour
-
-The project is evaluated using different operating scenarios.
-
-| Test Scenario | Expected Behaviour |
-|---|---|
-| Normal sensor readings | Normal status displayed |
-| Threshold exceeded | Alert generated |
-| Manual SOS activated | Emergency notification triggered |
-| Emergency alert received | Information displayed on dashboard |
-
-### Project Outcomes
-
-- Hybrid accident assessment approach.
-- Manual emergency notification facility.
-- Threshold-based alert generation.
-- Web-based emergency monitoring.
-- Hospital-side emergency information display.
-
-**Testing Note:** Results are based on the implemented website and simulation tests. Physical hardware performance must be evaluated separately using the completed sensor prototype.
-
-## 7. DEMO AND PITCH LINKS
-
-### Project Demonstration
-
-- **GitHub Repository:** https://github.com/sujayi28/Golden-Minute.git
-- **Demo Video:** https://drive.google.com/drive/folders/1OtM3eJv1lZECV0nvj2UAJcacmLxuuusy
-- **Project Presentation:** [Insert PPT Link]
-- **Architecture Diagram:** Available in the Architecture folder.
-
-These resources demonstrate the system architecture, working approach, application interfaces and project implementation.
-
-## 8. TEAM
-
-### Team 404 THINKERS
-
-**Project:** Golden Minute 2.0
-
-| Team Member | Contribution |
-|---|---|
-| [SUJAYI M R] | [Prototype Developer] |
-| [RAAJVIKRAM P L ] | [Innovative Thoughts] |
-| [SANTHANA MOORTHY S] | [PPT Maker] |
-| [UTHAYANITHI R] | [Demo video Maker] |
-
-### Project Vision
-
-To improve road safety by reducing emergency response delays through hybrid IoT-based accident assessment and timely emergency notification.
+Golden Minute 2.0 addresses these challenges through a connected emergency response ecosystem.
 
 ---
 
-**GOLDEN MINUTE 2.0 – Every Second Matters.**
+## 💡 Our Solution
+
+Golden Minute  provides two emergency reporting methods:
+
+- **Automatic Crash Detection:** ESP32 and MPU6050 detect possible accident impacts and trigger an emergency alert.
+- **Manual SOS:** Users can trigger an emergency request through the connected mobile application.
+
+The mobile application receives or generates the emergency alert, obtains GPS coordinates and forwards the information to the Central Control Center.
+
+The control center coordinates with nearby hospitals, receives their availability responses and uses Dijkstra's algorithm to identify the shortest road-distance route to an accepting hospital.
+
+---
+
+## ⭐ Key Features
+
+- Automatic accident detection using IoT sensors.
+- Manual SOS through a connected mobile application.
+- GPS-based accident location sharing.
+- Centralized emergency monitoring.
+- Real-time communication between control center and hospital dashboards.
+- Hospital availability confirmation through Accept/Reject responses.
+- Dijkstra-based shortest-road-route calculation.
+- Ambulance coordination support.
+- Centralized accident records and emergency status tracking.
+- Expandable architecture for multiple roads, hospitals and emergency control centers.
+
+---
+
+## 🏗️ System Architecture
+
+The system consists of six major components:
+
+### 1. Vehicle Device
+- ESP32 microcontroller.
+- MPU6050 accelerometer and gyroscope.
+- Detects possible accident impacts.
+- Generates crash alerts for the connected mobile application.
+
+### 2. Mobile Application
+- Receives automatic crash alerts.
+- Provides manual SOS functionality.
+- Obtains GPS coordinates.
+- Transmits emergency details to the central backend through the internet.
+
+### 3. Central Control Center
+- Receives and records emergency requests.
+- Displays accident locations and incident details.
+- Sends emergency requests to hospitals.
+- Monitors hospital responses and emergency status.
+
+### 4. Hospital Dashboard
+- Receives incoming emergency requests.
+- Checks bed and ambulance availability.
+- Provides Accept/Reject responses.
+- Updates the control center through real-time communication.
+
+### 5. Dijkstra Shortest-Path Engine
+- Uses accident and hospital location information.
+- Represents the road network as a weighted graph.
+- Identifies the shortest road-distance route.
+- Considers hospitals that have accepted the emergency request.
+
+### 6. Ambulance Coordination
+- Displays the selected hospital and route.
+- Supports ambulance dispatch coordination.
+- Helps connect accident locations with confirmed medical facilities.
+
+---
+
+## 🔄 Working Process
+
+1. **Emergency Trigger:** An accident is detected through ESP32 + MPU6050, or the user manually activates SOS through the mobile application.
+2. **Alert Transmission:** The mobile application obtains GPS coordinates and forwards the emergency information.
+3. **Central Monitoring:** The Flask backend receives and records the emergency request.
+4. **Hospital Communication:** Nearby hospitals receive emergency requests and respond with Accept or Reject.
+5. **Route Calculation:** Dijkstra's algorithm identifies the shortest road-distance route to an accepting hospital.
+6. **Emergency Coordination:** The control center displays the confirmed hospital and selected route for ambulance coordination.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| HTML | Web page structure |
+| CSS | User interface styling |
+| JavaScript | Frontend interactions |
+| Python Flask | Backend development |
+| Flask-SocketIO / Socket.IO | Real-time communication |
+| SQLite | Emergency data storage |
+| ESP32 | IoT microcontroller |
+| MPU6050 | Acceleration and motion sensing |
+| GPS | Accident location identification |
+| Dijkstra's Algorithm | Shortest-road-path calculation |
+
+---
+
+## 📊 Current Development Status
+
+### Built and Demonstrated
+- Central Control Center web dashboard.
+- Hospital dashboard.
+- Emergency request management.
+- Live Accept/Reject synchronization.
+- SQLite-based data persistence.
+- Vehicle emergency reporting interface.
+- Flask-based backend integration.
+
+### Planned / Under Development
+- Mobile application integration.
+- Automatic crash alert transmission from ESP32 to the mobile application.
+- App-based manual SOS and GPS sharing.
+- Complete device-to-control-center communication.
+- Dijkstra-based shortest-road-route implementation.
+- Hardware integration and controlled pilot testing.
+
+---
+
+## 🚀 Roadmap
+
+### Phase 1 – Application Integration
+Connect the mobile application with the Flask backend for automatic crash alerts, manual SOS and GPS transmission.
+
+### Phase 2 – Emergency Coordination
+Integrate Central Control Center and Hospital Dashboards with real-time emergency requests and Accept/Reject responses.
+
+### Phase 3 – Hardware Integration
+Connect and test ESP32 + MPU6050 for automatic accident detection and mobile application communication.
+
+### Phase 4 – Pilot & Routing
+Implement Dijkstra's shortest-path algorithm and validate GPS-based routing, hospital coordination and ambulance response through controlled pilot testing.
+
+---
+
+## 📈 Scalability
+
+- **Multi-Accident Management:** Handle multiple accident alerts occurring simultaneously across different road locations.
+- **Concurrent User Access:** Support multiple vehicle users, hospitals and control center operators.
+- **Real-Time Processing:** Independently track accident locations, emergency status and response progress.
+- **Multi-Hospital Coordination:** Connect multiple hospitals and manage emergency requests.
+- **Shortest-Route Optimization:** Calculate suitable shortest routes for multiple emergency cases.
+- **District-Level Expansion:** Extend the platform across multiple roads, hospitals and emergency control centers.
+- **Statewide Expansion:** Connect district-level emergency networks through a centralized platform.
+- **Future Capacity Enhancement:** Expand infrastructure to support increasing users, accident requests and hospital connections.
+
+---
+
+## 🌍 Expected Impact
+
+- Reduce delays in accident reporting.
+- Improve accuracy of emergency location sharing.
+- Establish coordinated communication between hospitals and control centers.
+- Reduce uncertainty about hospital availability.
+- Support efficient ambulance route identification.
+- Improve coordination throughout the emergency response process.
+
+---
+
+## 👥 Team
+
+**Team Name:** 404 THINKERS
+
+**Project:** Golden Minute 
+
+**Domain:** Road Safety | Internet of Things | Emergency Response | Web Development
+
+---
+
+## 📌 Project Vision
+
+**From Crash Detection to Confirmed Care.**
+
+Golden Minute 2.0 aims to create a connected emergency response ecosystem where accident alerts, location sharing, hospital readiness and ambulance coordination work together to support faster medical assistance.
